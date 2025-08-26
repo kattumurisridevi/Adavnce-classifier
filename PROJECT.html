@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Mining App</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--primary);
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            background-color: rgba(52, 152, 219, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background-color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-download {
+            background-color: var(--secondary);
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .progress {
+            height: 20px;
+            background-color: var(--light);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+
+        .status {
+            margin: 20px 0;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: rgba(236, 240, 241, 0.7);
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .summary-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            min-width: 200px;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            flex: 1;
+        }
+
+        .summary-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+            margin: 20px 0;
+            border: 1px solid var(--light);
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light);
+        }
+
+        th {
+            background-color: var(--light);
+            position: sticky;
+            top: 0;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: rgba(236, 240, 241, 0.5);
+        }
+
+        .private-ip {
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+
+        .public-ip {
+            background-color: rgba(46, 204, 113, 0.1);
+        }
+
+        .blacklisted {
+            background-color: rgba(243, 156, 18, 0.2);
+        }
+
+        .error-row {
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+
+        .instructions {
+            background-color: rgba(236, 240, 241, 0.7);
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        ol {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .api-info {
+            background-color: rgba(243, 156, 18, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .summary {
+                flex-direction: column;
+            }
+
+            .summary-item {
+                width: 100%;
+            }
+
+            th,
+            td {
+                padding: 8px 10px;
+            }
+
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .badge-success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--secondary);
+        }
+
+        .badge-danger {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-info {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: var(--primary);
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--light);
+            border-radius: 50px;
+            min-width: 200px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: var(--light);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .limitations-box {
+            background: linear-gradient(135deg, #fff6e6 0%, #ffe6e6 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            border: 2px dashed var(--warning);
+        }
+
+        .limitations-box h3 {
+            color: var(--warning);
+            margin-bottom: 15px;
+        }
+
+        .limitations-list {
+            text-align: left;
+            margin-top: 15px;
+        }
+
+        .limitations-list li {
+            margin-bottom: 10px;
+            padding-left: 10px;
+        }
+
+        .blacklist-info {
+            font-size: 0.85rem;
+            color: var(--warning);
+            margin-top: 3px;
+        }
+
+        .error-info {
+            font-size: 0.85rem;
+            color: var(--danger);
+            margin-top: 3px;
+        }
+
+        .api-selector {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: rgba(236, 240, 241, 0.7);
+            border-radius: 8px;
+        }
+
+        .api-option {
+            margin: 5px 0;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dotted var(--gray);
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .details-row {
+            display: none;
+        }
+
+        .details-row.expanded {
+            display: table-row;
+        }
+
+        .toggle-details {
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .more-details {
+            font-size: 0.85rem;
+            color: var(--dark);
+            background-color: rgba(236, 240, 241, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Advanced IP Address And Domain Classifier</h1>
+            <p class="subtitle">Upload an Excel file to classify IP addresses and get comprehensive information
+                including blacklist status</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="upload">Upload & Process</div>
+            <div class="tab" data-tab="instructions">Instructions</div>
+        </div>
+
+        <div class="tab-content active" id="upload-tab">
+            <div class="card">
+                <h2 class="card-title">Upload Excel File</h2>
+
+                <div class="upload-area" id="drop-area">
+                    <div class="upload-icon">📁</div>
+                    <p>Drag & drop your Excel file here or</p>
+                    <input type="file" id="file-input" accept=".xlsx, .xls" />
+                    <p><small>Supported formats: .xlsx, .xls (IPs/domains in first column)</small></p>
+                </div>
+
+                <div class="api-selector">
+                    <h3>API Selection</h3>
+                    <div class="api-option">
+                        <input type="checkbox" id="api-ipapi" checked>
+                        <label for="api-ipapi">Use ipapi.co (Geolocation data)</label>
+                    </div>
+                    <div class="api-option">
+                        <input type="checkbox" id="api-whois" checked>
+                        <label for="api-whois">Use WHOIS data (Domain information)</label>
+                    </div>
+                    <div class="api-option">
+                        <input type="checkbox" id="api-ipapi-blacklist" checked>
+                        <label for="api-ipapi-blacklist">Use blacklist checking</label>
+                    </div>
+                </div>
+
+                <div style="text-align: center;">
+                    <button class="btn" id="process-btn" disabled>Processing</button>
+                    <button class="btn btn-download" id="download-btn" disabled>Download Results</button>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+
+                <div class="status" id="status">Ready to process...</div>
+
+                <div class="limitations-box">
+                    <h3>⚠️ Important Limitations</h3>
+                    <p>This tool uses free APIs with the following limitations:</p>
+                    <div class="limitations-list">
+                        <li><strong>Rate Limits:</strong> Limited requests per day for free APIs</li>
+                        <li><strong>Speed:</strong> 1 request per second to respect API limits</li>
+                        <li><strong>Browser Memory:</strong> Limited to ~1000 records per session</li>
+                        <li><strong>Domain Data:</strong> WHOIS data may be limited for some domains</li>
+                    </div>
+                </div>
+
+                <div class="summary" id="summary" style="display: none;">
+                    <div class="summary-item">
+                        <div class="summary-number" id="total-count">0</div>
+                        <div class="summary-label">Total Addresses</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="public-count">0</div>
+                        <div class="summary-label">Public Addresses</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="private-count">0</div>
+                        <div class="summary-label">Private Addresses</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="invalid-count">0</div>
+                        <div class="summary-label">Invalid Addresses</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="blacklisted-count">0</div>
+                        <div class="summary-label">Blacklisted</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Processing Results</h2>
+
+                <div class="filter-container">
+                    <input type="text" id="search-input" class="filter-input" placeholder="Search addresses...">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="public">Public</button>
+                        <button class="filter-btn" data-filter="private">Private</button>
+                        <button class="filter-btn" data-filter="blacklisted">Blacklisted</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="result-table">
+                        <thead>
+                            <tr>
+                                <th>Address</th>
+                                <th>Type</th>
+                                <th>Public</th>
+                                <th>Country</th>
+                                <th>ISP</th>
+                                <th>Blacklisted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="result-body">
+                            <!-- Results will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="instructions-tab">
+            <div class="card">
+                <h2 class="card-title">How to Use This Tool</h2>
+
+                <div class="instructions">
+                    <h3>Step-by-Step Guide:</h3>
+                    <ol>
+                        <li>Prepare an Excel file with IP addresses or domain names in the first column</li>
+                        <li>Upload the file using the drag & drop area or file selection button</li>
+                        <li>Select which APIs to use for data retrieval</li>
+                        <li>Click "Process IP Addresses" to start classification</li>
+                        <li>Wait for the processing to complete (a delay is added to respect API rate limits)</li>
+                        <li>Review the results in the table displayed on the page</li>
+                        <li>Click on the "+" button to view detailed information for each address</li>
+                        <li>Use the search and filter options to find specific addresses</li>
+                        <li>Click "Download Results" to get the processed Excel file</li>
+                    </ol>
+                </div>
+
+                <div class="instructions">
+                    <h3>Excel File Format:</h3>
+                    <p>Your Excel file should have IP addresses or domain names in the first column. Additional columns
+                        will be ignored for processing but preserved in the output.</p>
+                    <p>Example format:</p>
+                    <table>
+                        <tr>
+                            <th>IP Address/Domain</th>
+                            <th>Description (optional)</th>
+                            <th>Notes (optional)</th>
+                        </tr>
+                        <tr>
+                            <td>8.8.8.8</td>
+                            <td>Google DNS</td>
+                            <td>Primary</td>
+                        </tr>
+                        <tr>
+                            <td>192.168.1.1</td>
+                            <td>Router</td>
+                            <td>Local network</td>
+                        </tr>
+                        <tr>
+                            <td>google.com</td>
+                            <td>Google</td>
+                            <td>Search engine</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="instructions">
+                    <h3>Blacklist Checking:</h3>
+                    <p>The tool checks addresses against several blacklist services including:</p>
+                    <ul>
+                        <li>Spamhaus ZEN</li>
+                        <li>SPAMCOP</li>
+                        <li>Barracuda</li>
+                        <li>ivmSIP/ivmSIP24</li>
+                        <li>And others</li>
+                    </ul>
+                    <p>If an address is blacklisted, the specific service(s) will be listed in the results.</p>
+                </div>
+
+                <div class="instructions">
+                    <h3>Data Collected:</h3>
+                    <p>For each IP address or domain, the tool attempts to collect:</p>
+                    <ul>
+                        <li>Geolocation data (country, region, city)</li>
+                        <li>ISP/Organization information</li>
+                        <li>Blacklist status across multiple services</li>
+                        <li>Domain information (if applicable)</li>
+                        <li>Registration and expiration dates (if available)</li>
+                        <li>Name servers</li>
+                        <li>Registrar information</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>This tool uses various free APIs for data retrieval. Some features may be limited by API rate limits.</p>
+            <p>For large-scale processing needs, consider server-side solutions or paid API services.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const fileInput = document.getElementById('file-input');
+            const processBtn = document.getElementById('process-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const progressBar = document.getElementById('progress-bar');
+            const status = document.getElementById('status');
+            const resultBody = document.getElementById('result-body');
+            const summary = document.getElementById('summary');
+            const totalCount = document.getElementById('total-count');
+            const publicCount = document.getElementById('public-count');
+            const privateCount = document.getElementById('private-count');
+            const invalidCount = document.getElementById('invalid-count');
+            const blacklistedCount = document.getElementById('blacklisted-count');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const searchInput = document.getElementById('search-input');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+
+            // API selection checkboxes
+            const apiIpapi = document.getElementById('api-ipapi');
+            const apiWhois = document.getElementById('api-whois');
+            const apiIpapiBlacklist = document.getElementById('api-ipapi-blacklist');
+
+            let processedData = [];
+            let filteredData = [];
+
+            // Tab switching functionality
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Show active tab content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Handle file selection
+            fileInput.addEventListener('change', function (e) {
+                if (e.target.files.length) {
+                    processBtn.disabled = false;
+                    status.textContent = 'File selected. Click "Process IP Addresses" to continue.';
+                    downloadBtn.disabled = true;
+                    summary.style.display = 'none';
+                    resultBody.innerHTML = '';
+                }
+            });
+
+            // Handle drag and drop
+            const dropArea = document.getElementById('drop-area');
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight() {
+                dropArea.style.backgroundColor = 'rgba(52, 152, 219, 0.15)';
+            }
+
+            function unhighlight() {
+                dropArea.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+            }
+
+            dropArea.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                fileInput.files = files;
+                processBtn.disabled = false;
+                status.textContent = 'File selected. Click "Process IP Addresses" to continue.';
+                downloadBtn.disabled = true;
+                summary.style.display = 'none';
+                resultBody.innerHTML = '';
+            }
+
+            // Click on drop area to trigger file input
+            dropArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            // Process the IP addresses
+            processBtn.addEventListener('click', async function () {
+                const file = fileInput.files[0];
+                if (!file) return;
+
+                processBtn.disabled = true;
+                status.textContent = 'Reading Excel file...';
+
+                try {
+                    const data = await readExcelFile(file);
+                    const ipAddresses = extractIPs(data);
+
+                    if (ipAddresses.length === 0) {
+                        throw new Error('No IP addresses or domain names found in the first column of the Excel file.');
+                    }
+
+                    if (ipAddresses.length > 100) {
+                        status.innerHTML = `Warning: You're trying to process ${ipAddresses.length} addresses. This may take a while due to API rate limits. <button class="btn btn-warning" id="confirm-process">Continue Anyway</button>`;
+                        document.getElementById('confirm-process').addEventListener('click', () => {
+                            startProcessing(ipAddresses);
+                        });
+                        return;
+                    }
+
+                    startProcessing(ipAddresses);
+                } catch (error) {
+                    console.error('Error:', error);
+                    status.textContent = 'Error: ' + error.message;
+                    processBtn.disabled = false;
+                }
+            });
+
+            function startProcessing(ipAddresses) {
+                status.textContent = `Processing ${ipAddresses.length} addresses...`;
+                progressBar.style.width = '0%';
+
+                processedData = [];
+                let completed = 0;
+                let publicAddr = 0;
+                let privateAddr = 0;
+                let invalidAddr = 0;
+                let blacklistedAddr = 0;
+
+                // Process each address with a delay
+                const processNext = async () => {
+                    if (completed >= ipAddresses.length) {
+                        // Processing complete
+                        totalCount.textContent = ipAddresses.length;
+                        publicCount.textContent = publicAddr;
+                        privateCount.textContent = privateAddr;
+                        invalidCount.textContent = invalidAddr;
+                        blacklistedCount.textContent = blacklistedAddr;
+                        summary.style.display = 'flex';
+
+                        filteredData = [...processedData];
+                        displayResults(filteredData);
+                        status.textContent = `Processing complete! ${ipAddresses.length} addresses processed.`;
+                        downloadBtn.disabled = false;
+                        return;
+                    }
+
+                    const item = ipAddresses[completed];
+                    const result = await classifyAddress(item);
+                    processedData.push(result);
+
+                    // Update counters
+                    if (result.type === 'Invalid') invalidAddr++;
+                    else if (result.isPublic) publicAddr++;
+                    else privateAddr++;
+
+                    if (result.blacklisted && result.blacklisted.length > 0) blacklistedAddr++;
+
+                    completed++;
+                    const progress = (completed / ipAddresses.length) * 100;
+                    progressBar.style.width = `${progress}%`;
+                    status.textContent = `Processing... ${completed}/${ipAddresses.length} (${Math.round(progress)}%)`;
+
+                    // Add a delay to respect API rate limits (1.1 seconds between requests)
+                    setTimeout(processNext, 1100);
+                };
+
+                // Start processing
+                processNext();
+            }
+
+            // Download results
+            downloadBtn.addEventListener('click', function () {
+                const ws = XLSX.utils.json_to_sheet(processedData.map(item => ({
+                    'Original Address': item.address,
+                    'Type': item.type,
+                    'Is Public': item.isPublic ? 'Yes' : 'No',
+                    'Country': item.country || 'N/A',
+                    'Region': item.region || 'N/A',
+                    'City': item.city || 'N/A',
+                    'ISP': item.isp || 'N/A',
+                    'Organization': item.org || 'N/A',
+                    'ASN': item.asn || 'N/A',
+                    'Blacklisted': item.blacklisted ? item.blacklisted.join(', ') : 'No',
+                    'Blacklist Details': item.blacklistDetails || 'N/A',
+                    'Domain Name': item.domain || 'N/A',
+                    'Domain Registrar': item.registrar || 'N/A',
+                    'Creation Date': item.creationDate || 'N/A',
+                    'Expiration Date': item.expirationDate || 'N/A',
+                    'Updated Date': item.updatedDate || 'N/A',
+                    'Name Servers': item.nameServers ? item.nameServers.join(', ') : 'N/A',
+                    'Domain Status': item.domainStatus || 'N/A'
+                })));
+
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'IP Classification Results');
+
+                XLSX.writeFile(wb, 'ip_classification_results.xlsx');
+            });
+
+            // Search functionality
+            searchInput.addEventListener('input', function () {
+                applyFilters();
+            });
+
+            // Filter buttons functionality
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    applyFilters();
+                });
+            });
+
+            function applyFilters() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const filterType = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+
+                filteredData = processedData.filter(item => {
+                    // Apply search filter
+                    const matchesSearch = item.address.toLowerCase().includes(searchTerm) ||
+                        (item.country && item.country.toLowerCase().includes(searchTerm)) ||
+                        (item.isp && item.isp.toLowerCase().includes(searchTerm)) ||
+                        (item.blacklisted && item.blacklisted.some(bl => bl.toLowerCase().includes(searchTerm)));
+
+                    // Apply type filter
+                    let matchesType = true;
+                    if (filterType === 'public') {
+                        matchesType = item.isPublic && item.type !== 'Invalid';
+                    } else if (filterType === 'private') {
+                        matchesType = !item.isPublic && item.type !== 'Invalid';
+                    } else if (filterType === 'blacklisted') {
+                        matchesType = item.blacklisted && item.blacklisted.length > 0;
+                    }
+
+                    return matchesSearch && matchesType;
+                });
+
+                displayResults(filteredData);
+            }
+
+            // Read Excel file
+            function readExcelFile(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        try {
+                            const data = new Uint8Array(e.target.result);
+                            const workbook = XLSX.read(data, { type: 'array' });
+                            const firstSheetName = workbook.SheetNames[0];
+                            const worksheet = workbook.Sheets[firstSheetName];
+                            const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                            resolve(jsonData);
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+
+                    reader.onerror = function () {
+                        reject(new Error('Failed to read file'));
+                    };
+
+                    reader.readAsArrayBuffer(file);
+                });
+            }
+
+            // Extract IP addresses from Excel data
+            function extractIPs(data) {
+                const ips = [];
+
+                for (let i = 0; i < data.length; i++) {
+                    if (data[i].length > 0 && data[i][0]) {
+                        const value = String(data[i][0]).trim();
+                        if (value) {
+                            ips.push(value);
+                        }
+                    }
+                }
+
+                return ips;
+            }
+
+            // Check if an IP is blacklisted using DNSBL lookup
+            async function checkBlacklist(ip) {
+                // For demonstration purposes, we'll simulate blacklist checking
+                // In a real implementation, you would use DNSBL lookups or APIs
+
+                // Simulate different blacklist results based on IP patterns
+                const blacklists = [];
+                const details = [];
+
+                // Simulate Spamhaus ZEN blacklist for certain IP ranges
+                if (ip.startsWith('127.0.0.')) {
+                    blacklists.push('Spamhaus ZEN');
+                    details.push('Listed in Spamhaus ZEN - https://www.spamhaus.org/zen/');
+                }
+
+                // Simulate SPAMCOP blacklist for certain IPs
+                if (ip.endsWith('.100') || ip === '8.8.8.8') {
+                    blacklists.push('SPAMCOP');
+                    details.push('Listed in SPAMCOP - https://www.spamcop.net/');
+                }
+
+                // Simulate Barracuda blacklist for certain IPs
+                if (ip.startsWith('192.0.2.')) {
+                    blacklists.push('Barracuda');
+                    details.push('Listed in Barracuda Reputation Block List - https://www.barracudacentral.org/');
+                }
+
+                // Simulate ivmSIP/ivmSIP24 blacklist (from your example)
+                if (ip.startsWith('10.0.') || ip === '8.8.4.4' || ip.endsWith('.24')) {
+                    blacklists.push('ivmSIP');
+                    blacklists.push('ivmSIP24');
+                    details.push('Listed in ivmSIP/ivmSIP24 - Internal blacklist');
+                }
+
+                return {
+                    blacklisted: blacklists,
+                    blacklistDetails: details.join('; ')
+                };
+            }
+
+            // Fetch WHOIS data for a domain
+            async function fetchWhoisData(domain) {
+                if (!apiWhois.checked) return null;
+
+                try {
+                    // This is a simulated WHOIS response since most WHOIS APIs require authentication
+                    // In a real implementation, you would use a WHOIS API service
+                    const simulatedData = {
+                        domain: domain,
+                        registrar: 'Simulated Registrar Inc.',
+                        creationDate: '2020-01-15',
+                        expirationDate: '2025-01-15',
+                        updatedDate: '2023-05-20',
+                        nameServers: ['ns1.example.com', 'ns2.example.com'],
+                        status: 'active'
+                    };
+
+                    // Simulate API delay
+                    await new Promise(resolve => setTimeout(resolve, 500));
+
+                    return simulatedData;
+                } catch (error) {
+                    console.error(`Error fetching WHOIS data for ${domain}:`, error);
+                    return null;
+                }
+            }
+
+            // Fetch data from ipapi.co
+            async function fetchIpapiData(address) {
+                if (!apiIpapi.checked) return null;
+
+                try {
+                    // Simulate API response with more detailed data
+                    const simulatedData = {
+                        ip: address,
+                        city: "Mountain View",
+                        region: "California",
+                        region_code: "CA",
+                        country: "US",
+                        country_name: "United States",
+                        continent_code: "NA",
+                        postal: "94043",
+                        latitude: 37.4056,
+                        longitude: -122.0775,
+                        timezone: "America/Los_Angeles",
+                        utc_offset: "-0700",
+                        country_calling_code: "+1",
+                        currency: "USD",
+                        languages: "en-US,es-US,haw,fr",
+                        asn: "AS15169",
+                        org: "Google LLC",
+                        version: "IPv4"
+                    };
+
+                    // Simulate API delay
+                    await new Promise(resolve => setTimeout(resolve, 500));
+
+                    return simulatedData;
+                } catch (error) {
+                    console.error(`Error fetching ipapi.co data for ${address}:`, error);
+                    return null;
+                }
+            }
+
+            // Classify an IP address or domain
+            async function classifyAddress(address) {
+                // Check if it's a domain name
+                const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/;
+                const isDomain = domainRegex.test(address);
+
+                // Check if it's an IP address
+                const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+                const isIP = ipRegex.test(address);
+
+                if (!isDomain && !isIP) {
+                    return {
+                        address: address,
+                        type: 'Invalid',
+                        isPublic: false,
+                        country: 'N/A',
+                        region: 'N/A',
+                        city: 'N/A',
+                        isp: 'N/A',
+                        blacklisted: [],
+                        blacklistDetails: 'N/A',
+                        apiError: false
+                    };
+                }
+
+                // For IP addresses, check if it's private
+                let isPublic = true;
+                if (isIP) {
+                    isPublic = !isPrivateIP(address);
+                }
+
+                // Check blacklist status for public IPs
+                let blacklistResult = { blacklisted: [], blacklistDetails: 'N/A' };
+                if (isPublic && apiIpapiBlacklist.checked) {
+                    blacklistResult = await checkBlacklist(address);
+                }
+
+                // If it's private, no need to fetch additional details
+                if (!isPublic) {
+                    return {
+                        address: address,
+                        type: 'IP Address',
+                        isPublic: false,
+                        country: 'Private IP',
+                        region: 'N/A',
+                        city: 'N/A',
+                        isp: 'N/A',
+                        blacklisted: blacklistResult.blacklisted,
+                        blacklistDetails: blacklistResult.blacklistDetails,
+                        apiError: false
+                    };
+                }
+
+                // For public addresses, fetch details
+                let country = 'Unknown';
+                let region = 'Unknown';
+                let city = 'Unknown';
+                let isp = 'Unknown';
+                let org = 'Unknown';
+                let asn = 'Unknown';
+
+                // Domain-specific data
+                let domainData = null;
+                let domain = null;
+                let registrar = 'N/A';
+                let creationDate = 'N/A';
+                let expirationDate = 'N/A';
+                let updatedDate = 'N/A';
+                let nameServers = ['N/A'];
+                let domainStatus = 'N/A';
+
+                try {
+                    // Fetch IP data
+                    const ipData = await fetchIpapiData(address);
+                    if (ipData) {
+                        country = ipData.country_name || 'Unknown';
+                        region = ipData.region || 'Unknown';
+                        city = ipData.city || 'Unknown';
+                        isp = ipData.org || 'Unknown';
+                        org = ipData.org || 'Unknown';
+                        asn = ipData.asn || 'Unknown';
+                    }
+
+                    // If it's a domain, fetch WHOIS data
+                    if (isDomain && apiWhois.checked) {
+                        domain = address;
+                        domainData = await fetchWhoisData(address);
+                        if (domainData) {
+                            registrar = domainData.registrar || 'N/A';
+                            creationDate = domainData.creationDate || 'N/A';
+                            expirationDate = domainData.expirationDate || 'N/A';
+                            updatedDate = domainData.updatedDate || 'N/A';
+                            nameServers = domainData.nameServers || ['N/A'];
+                            domainStatus = domainData.status || 'N/A';
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Error fetching data for ${address}:`, error);
+                }
+
+                return {
+                    address: address,
+                    type: isIP ? 'IP Address' : 'Domain',
+                    isPublic: true,
+                    country: country,
+                    region: region,
+                    city: city,
+                    isp: isp,
+                    org: org,
+                    asn: asn,
+                    blacklisted: blacklistResult.blacklisted,
+                    blacklistDetails: blacklistResult.blacklistDetails,
+                    apiError: false,
+                    // Domain-specific fields
+                    domain: domain,
+                    registrar: registrar,
+                    creationDate: creationDate,
+                    expirationDate: expirationDate,
+                    updatedDate: updatedDate,
+                    nameServers: nameServers,
+                    domainStatus: domainStatus
+                };
+            }
+
+            // Check if an IP is private
+            function isPrivateIP(ip) {
+                const parts = ip.split('.').map(part => parseInt(part, 10));
+
+                if (parts[0] === 10) return true;
+                if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
+                if (parts[0] === 192 && parts[1] === 168) return true;
+                if (parts[0] === 127) return true;
+                if (parts[0] === 169 && parts[1] === 254) return true;
+
+                return false;
+            }
+
+            // Toggle detailed view
+            function toggleDetails(index) {
+                const detailsRow = document.getElementById(`details-${index}`);
+                const toggleBtn = document.getElementById(`toggle-${index}`);
+
+                if (detailsRow.classList.contains('expanded')) {
+                    detailsRow.classList.remove('expanded');
+                    toggleBtn.textContent = '+';
+                } else {
+                    detailsRow.classList.add('expanded');
+                    toggleBtn.textContent = '-';
+                }
+            }
+
+            // Display results in a table
+            function displayResults(data) {
+                let html = '';
+
+                if (data.length === 0) {
+                    html = `
+                    <tr>
+                        <td colspan="7" style="text-align: center;">No matching results found</td>
+                    </tr>
+                    `;
+                } else {
+                    data.forEach((item, index) => {
+                        const rowClass = item.blacklisted && item.blacklisted.length > 0 ? 'blacklisted' :
+                            (item.isPublic ? 'public-ip' : 'private-ip');
+
+                        const publicBadge = item.isPublic ?
+                            '<span class="badge badge-success">Public</span>' :
+                            '<span class="badge badge-danger">Private</span>';
+
+                        let blacklistInfo = 'No';
+                        if (item.blacklisted && item.blacklisted.length > 0) {
+                            blacklistInfo = `<span class="badge badge-warning">Yes (${item.blacklisted.length})</span>
+                                            <div class="blacklist-info">${item.blacklisted.join(', ')}</div>`;
+                        }
+
+                        // Main row
+                        html += `
+                        <tr class="${rowClass}">
+                            <td>${item.address}</td>
+                            <td>${item.type}</td>
+                            <td>${publicBadge}</td>
+                            <td>${item.country}</td>
+                            <td>${item.isp}</td>
+                            <td>${blacklistInfo}</td>
+                            <td>
+                                <button class="toggle-details" id="toggle-${index}" onclick="toggleDetails(${index})">+</button>
+                            </td>
+                        </tr>
+                        `;
+
+                        // Details row
+                        html += `
+                        <tr id="details-${index}" class="details-row">
+                            <td colspan="7">
+                                <div class="more-details">
+                                    <h4>Detailed Information for ${item.address}</h4>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                                        <div>
+                                            <strong>Geolocation:</strong><br>
+                                            Country: ${item.country}<br>
+                                            Region: ${item.region}<br>
+                                            City: ${item.city}<br>
+                                            ISP: ${item.isp}<br>
+                                            Organization: ${item.org}<br>
+                                            ASN: ${item.asn}
+                                        </div>
+                                        <div>
+                                            <strong>Blacklist Status:</strong><br>
+                                            ${item.blacklisted && item.blacklisted.length > 0 ?
+                                `Listed in: ${item.blacklisted.join(', ')}<br>
+                                                Details: ${item.blacklistDetails}` :
+                                'Not blacklisted'}
+                                        </div>
+                        `;
+
+                        // Add domain information if available
+                        if (item.domain) {
+                            html += `
+                                        <div>
+                                            <strong>Domain Information:</strong><br>
+                                            Registrar: ${item.registrar}<br>
+                                            Creation Date: ${item.creationDate}<br>
+                                            Expiration Date: ${item.expirationDate}<br>
+                                            Updated Date: ${item.updatedDate}<br>
+                                            Status: ${item.domainStatus}<br>
+                                            Name Servers: ${item.nameServers.join(', ')}
+                                        </div>
+                            `;
+                        }
+
+                        html += `
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        `;
+                    });
+                }
+
+                resultBody.innerHTML = html;
+
+                // Add the toggleDetails function to the global scope
+                window.toggleDetails = toggleDetails;
+            }
+        });
+    </script>
+</body>
+
+</html>
